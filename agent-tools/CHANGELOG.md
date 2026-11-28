@@ -20,6 +20,21 @@ what they have to do about it.
      VERSION together, in the same commit as the change. One `## X.Y.Z — date`
      heading per version; headings are what the tooling parses. -->
 
+## 1.5.0 — 2026-11-28
+
+### Added
+
+- **Your workspace's own skills now show up in Codex.** `update.sh` used to
+  register only the engine's skills for Codex, so a skill you wrote under
+  `.claude/skills/<name>/` was invisible there. Every update now writes a
+  `.agents/skills/<name>/SKILL.md` stub for each one that lacks it. Existing
+  stubs are left alone.
+
+### Fixed
+
+- Codex stubs written by `update.sh` quote the description, so one that
+  contains ": " is valid YAML.
+
 ## 1.4.1 — 2026-11-20
 
 ### Fixed
