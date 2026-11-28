@@ -29,11 +29,17 @@ what they have to do about it.
   `.claude/skills/<name>/` was invisible there. Every update now writes a
   `.agents/skills/<name>/SKILL.md` stub for each one that lacks it. Existing
   stubs are left alone.
+- **`agent-tools/tests/skill_stubs.py`** checks that every skill in
+  `.claude/skills/` has a valid Codex stub that points at a real `SKILL.md`,
+  and that no stub is orphaned. Run `python3 agent-tools/tests/skill_stubs.py`
+  from the repo root. To run it in CI, copy the template's
+  `.github/workflows/skill-stubs.yml` into your workspace.
 
 ### Fixed
 
 - Codex stubs written by `update.sh` quote the description, so one that
   contains ": " is valid YAML.
+
 
 ## 1.4.1 — 2026-11-20
 
