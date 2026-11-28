@@ -103,6 +103,18 @@ cp "$DEST/AGENTS.md" "$ROOT/AGENTS.md"
 
 # Skills are registered by .claude/skills/<name> symlinks and .agents/skills
 # stubs, which are only written at birth. Register any skill that arrived later.
+# Codex stub: frontmatter with the description double-quoted (descriptions
+# often hold ": ", which is not valid in a plain YAML scalar), pointing at $2.
+codex_stub() {  # <name> <path to its SKILL.md's directory, repo-relative>
+  local name="$1" rel="$2" desc
+  desc="$(sed -nE 's/^description:[[:space:]]*//p' "$ROOT/$rel/SKILL.md" | head -1)"
+  desc="${desc#\"}"; desc="${desc%\"}"
+  desc="$(printf '%s' "$desc" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+  mkdir -p "$ROOT/.agents/skills/$name"
+  printf -- '---\nname: %s\ndescription: "%s"\n---\n\nRead `%s/SKILL.md` completely and follow it.\nResolve all relative resource paths from `%s/`.\n' \
+    "$name" "$desc" "$rel" "$rel" > "$ROOT/.agents/skills/$name/SKILL.md"
+  echo "update: registered skill '$name' for Codex (.agents/skills/$name)"
+}
 for dir in "$DEST"/skills/*/; do
   name="$(basename "$dir")"
   [ -f "$dir/SKILL.md" ] || continue
@@ -111,13 +123,20 @@ for dir in "$DEST"/skills/*/; do
     echo "update: registered skill '$name' for Claude Code (.claude/skills/$name)"
   fi
   if [ -d "$ROOT/.agents/skills" ] && [ ! -e "$ROOT/.agents/skills/$name/SKILL.md" ]; then
-    mkdir -p "$ROOT/.agents/skills/$name"
-    desc="$(sed -nE 's/^description:[[:space:]]*//p' "$dir/SKILL.md" | head -1)"
-    printf -- '---\nname: %s\ndescription: %s\n---\n\nRead `agent-tools/skills/%s/SKILL.md` completely and follow it.\nResolve all relative resource paths from `agent-tools/skills/%s/`.\n' \
-      "$name" "$desc" "$name" "$name" > "$ROOT/.agents/skills/$name/SKILL.md"
-    echo "update: registered skill '$name' for Codex (.agents/skills/$name)"
+    codex_stub "$name" "agent-tools/skills/$name"
   fi
 done
+# The workspace's own skills (real directories under .claude/skills, not
+# symlinks into agent-tools/) need a Codex stub too, or Codex never sees them.
+if [ -d "$ROOT/.claude/skills" ] && [ -d "$ROOT/.agents/skills" ]; then
+  for dir in "$ROOT"/.claude/skills/*/; do
+    dir="${dir%/}"; name="$(basename "$dir")"
+    [ -L "$dir" ] && continue
+    [ -f "$dir/SKILL.md" ] || continue
+    [ -e "$ROOT/.agents/skills/$name/SKILL.md" ] && continue
+    codex_stub "$name" ".claude/skills/$name"
+  done
+fi
 
 echo "update: agent-tools is now $UP_VERSION ($REF) from $UPSTREAM"
 if version_gt "$UP_VERSION" "$INSTALLED"; then
