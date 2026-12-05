@@ -232,7 +232,7 @@ scope — for life admin especially, what is in and what is out. Who is who, wit
 each person's register. The source of truth and its tabs or folders. Anything
 from round 1 question 4. The example is written for an event; its comments say
 what to swap in for a project or life admin. Drop the sections that do not
-apply (there is no bot register if there is no bot) and keep the headings that are
+apply (there is no bot register, and no "WhatsApp: what the bot may do" section, if there is no bot; with a bot, keep that section as it stands — it is the policy the `whatsapp` skill applies, and the owner's to edit later) and keep the headings that are
 empty but will fill up — stock answers, things that always go to the owner. Do
 not invent facts: an empty section with a heading beats a plausible guess.
 

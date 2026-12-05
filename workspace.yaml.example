@@ -59,19 +59,34 @@ sheets:                            # optional — Google Sheets the gsheets skil
     rsvps: <spreadsheet id>
 
 # Optional. Delete the block for no bot; every WhatsApp feature is off without it.
+# The facts the tooling reads live here; what they MEAN — what the bot may say,
+# share and send — is the "WhatsApp: what the bot may do" section of WORKSPACE.md,
+# which is yours to edit and survives engine updates. The whatsapp skill is engine
+# code and carries no policy.
 whatsapp:
   bot_name: EventBot
   mcp_prefix: mcp__Event_Whatsapp__          # the bot's connector
   personal_prefixes: [mcp__Whatsapp__]       # anyone's personal account; never unattended
   identity_roster: "the Guests tab of the Master File"
   shareable: [where people are staying]      # categories the owner may approve sharing
-  read_only_chats: []                        # e.g. ["Ada and Ben planning"] — §13
-  gate_exempt: []                            # §14 — each entry needs provenance:
+  read_only_chats: []                        # e.g. ["Ada and Ben planning"] — silent unless an owner addresses the bot by name
+  gate_exempt: []                            # numbers that skip the gate — each entry needs provenance:
   #  - number: "447912345678"
   #    name: Ben
   #    authorised_by: Ada
   #    date: 2026-09-11
   #    where: "in a Claude Code session, recorded in memory/whatsapp/447700900123.xml"
+  # Optional. Groups where the bot may post ONE reply, into that same group, to a
+  # message that @mentions it (its number or bot_name), without waiting for an owner.
+  # Still gated: it is drafted, recorded, identity-checked and sent only on a gate
+  # SEND. Never broadcasts, polls, other chats, or a read-only chat. Match is on
+  # `jid`; `chat` is a label. Only an owner, in a session, adds or edits an entry.
+  # Leave empty or out for none.
+  group_mention_reply: []
+  #  - chat: "Project team"
+  #    jid: "120363000000000000@g.us"
+  #    approved: 2026-12-01
+  #    approved_by: Ada                       # an owner
   # Rules of this workspace's own, appended to the send-gate's prompt as its last
   # section. agent-tools/agents/render.sh builds .claude/agents/whatsapp-send-gate.md
   # from them — re-run it and commit after any edit (takes effect next session).

@@ -2,7 +2,7 @@
 
 One XML file per thread, named by phone digits (`447700900123.xml`). Written and
 read by the `whatsapp` skill — see `agent-tools/skills/whatsapp/SKILL.md` for the
-schema and the rules.
+schema, and the WhatsApp section of `WORKSPACE.md` for the rules.
 
 These files are the only record of what the bot has said to guests and what they
 have said back. WhatsApp itself is not re-readable across sessions in any reliable

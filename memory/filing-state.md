@@ -14,4 +14,4 @@ last_run: never
 last_commit: none
 last_sessions: 0
 retry:
-migrated: 1.0.0
+migrated: 1.0.0,2.0.0
