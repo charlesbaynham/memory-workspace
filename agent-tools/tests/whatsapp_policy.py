@@ -11,7 +11,7 @@ In the template and in a workspace:
   - the send-gate's output contract is intact;
   - the default policy section (skills/whatsapp/workspace-section.md) has its
     heading, mentions every key it governs, and workspace.yaml.example documents
-    each of them.
+    each of them (template only: a workspace's copy is from its birth).
 In the template only: WORKSPACE.md.example contains that section verbatim.
 In a workspace with a `whatsapp:` block only: WORKSPACE.md has the section
 (without it the skill escalates everything — run the migrate skill for 2.0.0).
@@ -78,7 +78,8 @@ if "WhatsApp: what the bot may do" not in skill:
 
 # 3. Section numbers cited resolve.
 headings = set(re.findall(r"^## (\d+)\.", skill, re.M))
-for label, text in (("SKILL.md", skill), ("setup.md", setup), ("workspace.yaml.example", yaml_example)):
+for label, text in (("SKILL.md", skill), ("setup.md", setup)) + (
+        (("workspace.yaml.example", yaml_example),) if in_template else ()):
     for n in sorted(set(re.findall(r"§(\d+)", text))):
         if n not in headings:
             errors.append(f"{label} cites §{n}, which is not a heading in SKILL.md")
@@ -94,7 +95,8 @@ if not section.startswith(HEADING):
 for k in KEYS:
     if f"`{k}`" not in section and f"whatsapp.{k}" not in section:
         errors.append(f"workspace-section.md does not mention {k}")
-    if not re.search(rf"^\s*#?\s*{k}:", yaml_example, re.M):
+    # The example is a birth-time copy in a workspace and may be older than the engine.
+    if in_template and not re.search(rf"^\s*#?\s*{k}:", yaml_example, re.M):
         errors.append(f"workspace.yaml.example does not document {k}")
 
 # 6. Template: the example carries the section verbatim. Workspace: it has the section.
