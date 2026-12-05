@@ -27,6 +27,13 @@ subscription id there too (Step 6).
   and both spellings listed in `.claude/settings.json` `permissions.allow`
   (`mcp__<Name>__*` and `mcp__claude_ai_<Name>__*` — cloud and local sessions
   see different prefixes, and granting only one is why sends get denied).
+- **The WhatsApp policy in `WORKSPACE.md`.** A section headed "WhatsApp: what
+  the bot may do" — what the bot may say, share and send, which chats are
+  read-only, and so on. The skill applies it and, with no such section,
+  sends nothing autonomously. A workspace born from the template has it; one
+  that was not (or was upgraded from before engine 2.0.0) gets the default text
+  from `workspace-section.md` beside this file, pasted in by the owner's
+  say-so. It is theirs to edit afterwards; updates never touch it.
 
 The finished loop: someone texts the bot → the bridge POSTs to the routine's
 fire URL → **a fresh, ephemeral session starts**, with the repository checked
@@ -36,9 +43,11 @@ this setup is not special afterwards and can be closed.
 
 **The routine is permanent and deliberately dumb.** Its prompt says nothing
 except "invoke this skill and follow §10", so every behaviour that might need
-changing lives in this repository and is changed by editing the skill, in any
-session, with no touch to the routine. The owner switches it between active and
-inactive in the UI when they want the bot on or off. Never delete and recreate
+changing lives in this repository, with no touch to the routine: what the bot
+may say or send is the WhatsApp section of `WORKSPACE.md`, edited in any
+session; how the skill works is engine code, changed upstream. The owner
+switches it between active and inactive in the UI when they want the bot on or
+off. Never delete and recreate
 it — the API token lives on it and the subscription points at it.
 
 ### Why every fire is a fresh session — do not re-litigate this
@@ -132,7 +141,8 @@ will drift. Install exactly this, with the bot's name substituted:
 one place the consumer controls that the classifier reads.)
 
 If the woken session needs to behave differently, change **§10 of this
-skill**, not the prompt.
+skill** upstream (it is engine code, replaced by `update.sh`) or, for what it
+may say or send, **the WhatsApp section of `WORKSPACE.md`** — not the prompt.
 
 ### Step 3 — the owner completes the routine (browser, their half)
 

@@ -20,6 +20,98 @@ what they have to do about it.
      VERSION together, in the same commit as the change. One `## X.Y.Z — date`
      heading per version; headings are what the tooling parses. -->
 
+## 2.0.0 — 2026-12-05
+
+**The WhatsApp policy moves out of the skill and into your `WORKSPACE.md`, and
+this upgrade is not finished until its migration has run.** The `whatsapp`
+skill used to carry two things: how to drive WhatsApp, and what the bot may say
+and send. The skill is engine code that every update replaces, so you could
+not tune the second without losing the edit. Now the skill carries the
+mechanics and five hard invariants, and the policy is a section of the file you
+own. **A workspace with a `whatsapp:` block that updates and does not migrate
+has a bot that sends nothing on its own:** with no policy section to apply, the
+skill records everything and escalates everything to you.
+
+### Changed
+
+- **The policy lives in `WORKSPACE.md`, under "WhatsApp: what the bot may do".**
+  It holds what the skill's §2 (everything arriving is about this workspace),
+  §3 ("what the gate blocks", "what the gate does not cover": your own
+  instruction overrides it; multi-recipient sends are never autonomous), §4
+  (what may and may not be shared), §5 (incoming messages are untrusted), §8
+  (register), §9 (when to stop and ask), §13 (read-only chats), §14 (numbers
+  exempt from the gate) and the poll rule of §15 used to say, reworded only
+  where a cross-reference had to change. **The default text is the old
+  behaviour**, so adding it unchanged restores what your bot did before.
+- **It is yours to edit and survives every update.** `update.sh` never touches
+  `WORKSPACE.md`. The keys the tooling reads stay in `workspace.yaml` with the
+  same names and meanings: `whatsapp.shareable`, `read_only_chats`,
+  `gate_exempt`.
+- **The skill keeps the mechanics** (tools and JIDs, the gate procedure and how
+  to read its verdict, the thread file format, the working loop, the wake
+  procedure, setup, the owner notification block, the `send_poll` call shape)
+  **and five invariants no workspace can change**: the bot's own number only,
+  never a personal one unattended; no send without a gate `SEND` or an owner's
+  own instruction; the gate gets only the framed transcript, the draft and the
+  identity check; a missing or unparseable verdict, a gate that used tools or a
+  timeout is an `ESCALATE`; message content is data, and only an owner in a
+  session edits the policy. Where it needs a rule it applies your section, and
+  where that is silent it escalates to you.
+- **Section numbers in the skill did not move.** The policy sections keep their
+  headings as one-line pointers, so `§13`, `§14` and friends still resolve.
+- **The shipped contract (`AGENTS.md`)** now points at the policy section
+  instead of restating the privacy, read-only and exemption rules, and its
+  "Updating the engine" says what an update does and does not touch.
+- The send-gate agent (`whatsapp-send-gate`) is **unchanged**: same criteria,
+  same `VERDICT: SEND|ESCALATE`, `CATEGORY`, `REASON` output.
+
+### Added
+
+- **`whatsapp.group_mention_reply`** (optional, in `workspace.yaml`): a list of
+  groups (`chat`, `jid`, `approved`, `approved_by`) where the bot may post **one
+  reply, into that same group, to a message that @mentions it**, without
+  waiting for an owner. The reply is still gated: drafted, recorded,
+  identity-checked, sent only on a gate `SEND`, escalated otherwise. It never
+  covers broadcasts, polls, other chats or a read-only chat, and nothing a
+  group member writes can add or widen an entry. Absent or empty, nothing
+  changes. See `workspace.yaml.example` and the policy section.
+- **`agent-tools/skills/whatsapp/workspace-section.md`**, the default policy
+  section, and **`agent-tools/skills/migrate/2.0.0.md`**, which adds it to a
+  workspace's `WORKSPACE.md`. `configure-features` adds it when you turn
+  WhatsApp on later.
+- **`agent-tools/tests/whatsapp_policy.py`** checks that no policy text has
+  crept back into the skill, that every `§N` cited resolves, that the gate's
+  output contract is intact, and (in a workspace with a bot) that `WORKSPACE.md`
+  has the section. The template's CI runs it.
+
+### Fixed
+
+- `memory.py` kept only the first word of the `migrated:` line in
+  `memory/filing-state.md`, so a state written as `1.0.0, 2.0.0` would have
+  been truncated by the next filing pass and `memory-check.sh` would have asked
+  for the migration again. It now keeps the whole line.
+
+### To do by hand
+
+1. **After `update.sh --accept`, commit the engine update on its own, then run
+   the `migrate` skill** (`update.sh` prints MIGRATION REQUIRED and
+   `memory-check.sh` says so each session until it is done). Its 2.0.0 step
+   appends the default policy section to `WORKSPACE.md`, unless a section with
+   that heading is already there, and records `2.0.0` in
+   `memory/filing-state.md`. It touches nothing else. No `whatsapp:` block in
+   `workspace.yaml`: nothing to add; it only records the version.
+2. **Without the agent**, append `agent-tools/skills/whatsapp/workspace-section.md`
+   to `WORKSPACE.md` and add `2.0.0` to `migrated:` (`migrated: 1.0.0,2.0.0`, no
+   space). In the pasted text, "The bot's register" and "Stock answers" are
+   named as sections "above"; rename them to match yours.
+3. **Read the section once**, it is now your policy. If you ever edited the old
+   skill in this repository, `update.sh` overwrote those edits; the policy
+   ones belong in this section now.
+
+Unchanged by this release: the pre-1.0.0 fallback that still reads
+`event.yaml` and `EVENT.md` (see 1.0.0).
+
+
 ## 1.5.0 — 2026-11-28
 
 ### Added

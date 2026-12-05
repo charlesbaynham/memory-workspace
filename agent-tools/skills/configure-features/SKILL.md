@@ -65,7 +65,11 @@ deleted). Never put a token or key in it.
   walk-through. Add both spellings of the connector to
   `.claude/settings.json` `permissions.allow` (`mcp__<Name>__*` and
   `mcp__claude_ai_<Name>__*`), replacing any stale example entries. Add a
-  bot register to `WORKSPACE.md` if there is none.
+  bot register to `WORKSPACE.md` if there is none, and the WhatsApp policy
+  section — the default text is `agent-tools/skills/whatsapp/workspace-section.md`
+  (fetched in §3 if the skill is not installed yet), appended unchanged unless
+  a section headed "WhatsApp: what the bot may do" is already there. Without it
+  the skill sends nothing autonomously. Tell the owner it is theirs to edit.
 - **Auto-mode** — `cp automode.json.example automode.json`; keep the WhatsApp
   sentences only if the bot is on, delete them otherwise.
 
@@ -149,8 +153,11 @@ conversation; only on the owner's say-so.
    (a local key) is left alone; tell the owner it is there.
 3. **Wiring in the workspace's own files** — for WhatsApp, delete the
    `mcp__<Name>__*` and `mcp__claude_ai_<Name>__*` entries from
-   `.claude/settings.json` `permissions.allow`; remove the bot register from
-   `WORKSPACE.md`. For Sheets, take the Sheet out of `WORKSPACE.md` and, if it
+   `.claude/settings.json` `permissions.allow`; remove the bot register and the
+   "WhatsApp: what the bot may do" section from `WORKSPACE.md` (it is the
+   owner's text: offer to keep it if they may turn the bot back on, since
+   adding the feature again would otherwise restore the default over their
+   edits). For Sheets, take the Sheet out of `WORKSPACE.md` and, if it
    was the source of truth, update `source_of_truth` in `workspace.yaml` (where
    the facts live now, or that there is nowhere).
 4. **`memory/whatsapp/` holds the only record of what the bot said and what

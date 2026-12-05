@@ -2,7 +2,8 @@ name: Skill stubs
 
 # Every Claude Code skill (.claude/skills/<name>) must have a working Codex stub
 # (.agents/skills/<name>/SKILL.md). The check is agent-tools/tests/skill_stubs.py;
-# run it locally the same way.
+# run it locally the same way. whatsapp_policy.py checks that the WhatsApp policy
+# sits in the WORKSPACE.md section and not in the skill.
 on:
   push:
     branches: [main]
@@ -18,3 +19,5 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python3 agent-tools/tests/skill_stubs.py
+      # The WhatsApp policy lives in WORKSPACE.md's section, never in the skill.
+      - run: python3 agent-tools/tests/whatsapp_policy.py

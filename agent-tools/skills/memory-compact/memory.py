@@ -202,6 +202,8 @@ def read_state():
             m = re.match(r"^(last_run|last_commit|last_sessions|retry|migrated):\s*(\S*)", line)
             if m:
                 state[m.group(1)] = m.group(2)
+                if m.group(1) == "migrated":  # a list; keep it whole even if written "1.0.0, 2.0.0"
+                    state["migrated"] = line.split(":", 1)[1].strip()
     return state
 
 
