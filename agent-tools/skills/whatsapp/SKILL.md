@@ -38,9 +38,9 @@ owner at once that the section is missing — its default text is
 `workspace-section.md` beside this file, and the 2.0.0 migration adds it. An
 unmigrated workspace is quiet, never loose.
 
-Policy sections of the old skill (§2, §4, §5, §8, §9, §13, §14 and the policy
-parts of §3 and §15) keep their headings below, as pointers, so that section
-numbers cited elsewhere still resolve.
+The sections that used to hold policy (§2, §4, §5, §8, §9, §13, §14 and the
+policy parts of §3 and §15) keep their headings below, as pointers, so that
+section numbers cited elsewhere still resolve.
 
 ### Hard invariants — no workspace can tune these
 
